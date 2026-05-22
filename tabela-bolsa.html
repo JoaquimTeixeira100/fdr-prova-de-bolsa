@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Colégio FDR · Prova de Bolsa</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap');
+
+  :root {
+    --bg: #040c1c;
+    --surface: #081428;
+    --surface2: #0d1d38;
+    --border: #162540;
+    --border2: #1f3358;
+    --accent: #f5c800;
+    --accent2: #3a7bff;
+    --text: #e8f0ff;
+    --muted: #4a6a9a;
+    --muted2: #8aa0c0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(58,123,255,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 100%, rgba(245,200,0,0.04) 0%, transparent 50%);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 48px 24px 64px;
+  }
+
+  .container { max-width: 1020px; margin: 0 auto; }
+
+  /* ── HEADER ── */
+  header {
+    margin-bottom: 48px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--border2);
+    position: relative;
+  }
+
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 120px;
+    height: 1px;
+    background: var(--accent2);
+  }
+
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+
+  .institute {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 8px;
+    opacity: 0.7;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(44px, 9vw, 88px);
+    letter-spacing: 2px;
+    line-height: 0.95;
+    color: var(--text);
+  }
+
+  h1 em {
+    font-style: normal;
+    color: var(--accent);
+    text-shadow: 0 0 60px rgba(245,200,0,0.25);
+  }
+
+  .header-right {
+    text-align: right;
+    padding: 16px 20px;
+    border: 1px solid var(--border2);
+    background: var(--surface);
+  }
+
+  .stat-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .stat-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    color: var(--accent);
+    line-height: 1;
+    text-shadow: 0 0 30px rgba(245,200,0,0.35);
+    letter-spacing: 2px;
+  }
+
+  /* ── ZONE BADGES ── */
+  .zone-labels {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+
+  .zone-badge {
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border: 1px solid;
+    font-weight: 600;
+    position: relative;
+    transition: background 0.15s;
+  }
+
+  .zone-badge::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    opacity: 0.06;
+    pointer-events: none;
+  }
+
+  /* ── CHART ── */
+  .chart-wrapper {
+    position: relative;
+    margin-bottom: 40px;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-top: 3px solid var(--accent);
+    padding: 4px 0 0;
+  }
+
+  canvas {
+    width: 100% !important;
+    display: block;
+    cursor: crosshair;
+  }
+
+  /* ── TOOLTIP ── */
+  .tooltip {
+    position: fixed;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.1s;
+    z-index: 100;
+  }
+
+  .tooltip.visible { opacity: 1; }
+
+  .tt-inner {
+    background: #060e1e;
+    border: 1px solid var(--border2);
+    border-left: 3px solid;
+    padding: 16px 20px;
+    min-width: 160px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.03);
+  }
+
+  .tt-name {
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .tt-hits {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    line-height: 1;
+    color: var(--text);
+    letter-spacing: 1px;
+  }
+
+  .tt-hits span {
+    font-size: 13px;
+    color: var(--muted2);
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0;
+  }
+
+  .tt-divider {
+    height: 1px;
+    background: var(--border2);
+    margin: 10px 0;
+  }
+
+  .tt-disc {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    line-height: 1.1;
+    letter-spacing: 1px;
+  }
+
+  .tt-disc span {
+    font-size: 11px;
+    color: var(--muted2);
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0;
+  }
+
+  .tt-bar {
+    height: 2px;
+    background: var(--border2);
+    margin-top: 12px;
+    border-radius: 2px;
+  }
+
+  .tt-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.08s;
+  }
+
+  /* ── TABLE ── */
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+
+  .table-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border2);
+    margin-bottom: 40px;
+  }
+
+  @media (max-width: 720px) {
+    .table-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  @media (max-width: 480px) {
+    .table-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .table-cell {
+    background: var(--surface);
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: default;
+    transition: background 0.1s;
+    position: relative;
+  }
+
+  .table-cell:hover { background: var(--surface2); }
+
+  .tc-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    min-width: 26px;
+    line-height: 1;
+    letter-spacing: 1px;
+  }
+
+  .tc-bar {
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .tc-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    opacity: 0.7;
+  }
+
+  .tc-disc {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    min-width: 40px;
+    text-align: right;
+    letter-spacing: 1px;
+    opacity: 0.9;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding-top: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .footer-left {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.3px;
+  }
+
+  .footer-right {
+    font-size: 11px;
+    color: var(--muted2);
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .footer-right::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--accent);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="header-left">
+      <div class="eyebrow">Tabela de Premiação · Prova de Bolsa para Ensino Médio</div>
+      <h1>Colégio <em>FDR</em></h1>
+      <div class="institute">Instituto Marra Valente</div>
+    </div>
+    <div class="header-right">
+      <div class="stat-label">Desconto máximo</div>
+      <div class="stat-value">70%</div>
+    </div>
+  </header>
+
+  <div class="zone-labels" id="zoneBadges"></div>
+
+  <div class="chart-wrapper">
+    <canvas id="chart" height="400"></canvas>
+  </div>
+
+  <div class="section-label">Tabela completa de acertos</div>
+  <div class="table-grid" id="tableGrid"></div>
+
+  <footer>
+    <span class="footer-left">Colégio FDR · Instituto Marra Valente · Prova de Bolsa para Ensino Médio</span>
+    <span class="footer-right">0–50 acertos → 5–70% de desconto</span>
+  </footer>
+
+</div>
+
+<div class="tooltip" id="tooltip">
+  <div class="tt-inner" id="tt-inner">
+    <div class="tt-name">Acertos</div>
+    <div class="tt-hits" id="tt-hits">0 <span>acertos</span></div>
+    <div class="tt-divider"></div>
+    <div class="tt-disc" id="tt-disc">0% <span>de desconto</span></div>
+    <div class="tt-bar"><div class="tt-bar-fill" id="tt-bar-fill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<script>
+// Curva exponencial por segmentos:
+// 0→5%  |  25→10%  |  40→35%  |  50→70%
+function discount(x) {
+  if (x > 50) return 70;
+  if (x <= 25) {
+    const ka = 0.10;
+    const A = 5 / (Math.exp(ka * 25) - 1);
+    return 5 + A * (Math.exp(ka * x) - 1);
+  } else if (x <= 40) {
+    const kb = 0.09;
+    const denom = Math.exp(kb * 15) - 1;
+    return 10 + 25 * ((Math.exp(kb * (x - 25)) - 1) / denom);
+  } else {
+    const kc = 0.28;
+    const denom = Math.exp(kc * 10) - 1;
+    return 35 + 35 * ((Math.exp(kc * (x - 40)) - 1) / denom);
+  }
+}
+
+const points = Array.from({length: 51}, (_, i) => ({
+  x: i,
+  y: parseFloat(discount(i).toFixed(1))
+}));
+
+const zones = [
+  { from: 0,  to: 24, label: '0–24 acertos',  color: '#3a7bff', bg: 'rgba(58,123,255,0.05)' },
+  { from: 25, to: 39, label: '25–39 acertos', color: '#7aabff', bg: 'rgba(122,171,255,0.05)' },
+  { from: 40, to: 46, label: '40–46 acertos', color: '#f5c800', bg: 'rgba(245,200,0,0.05)' },
+  { from: 47, to: 50, label: '47–50 acertos', color: '#ffe566', bg: 'rgba(255,229,102,0.06)' },
+];
+
+function getZone(x) {
+  return zones.find(z => x >= z.from && x <= z.to) || zones[0];
+}
+
+// Zone badges
+const badgesEl = document.getElementById('zoneBadges');
+zones.forEach(z => {
+  const b = document.createElement('div');
+  b.className = 'zone-badge';
+  b.style.borderColor = z.color;
+  b.style.color = z.color;
+  b.textContent = z.label;
+  badgesEl.appendChild(b);
+});
+
+// ── CANVAS ──
+const canvas = document.getElementById('chart');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.parentElement.clientWidth;
+  const h = 400;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  canvas.style.width = w + 'px';
+  canvas.style.height = h + 'px';
+  ctx.scale(dpr, dpr);
+  draw();
+}
+
+let meta = {};
+
+function draw(hoverX = null) {
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  const pad = { top: 24, right: 28, bottom: 50, left: 58 };
+  const cW = W - pad.left - pad.right;
+  const cH = H - pad.top - pad.bottom;
+
+  const xS = x => pad.left + (x / 50) * cW;
+  const yS = y => pad.top + cH - (y / 70) * cH;
+
+  meta = { xS, yS, pad, cW, cH };
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Zone backgrounds
+  zones.forEach(z => {
+    ctx.fillStyle = z.bg;
+    ctx.fillRect(xS(z.from), pad.top, xS(Math.min(z.to, 50)) - xS(z.from), cH);
+  });
+
+  // Zone separators
+  [25, 40, 47].forEach(x => {
+    ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(xS(x), pad.top);
+    ctx.lineTo(xS(x), pad.top + cH);
+    ctx.stroke();
+  });
+
+  // Grid lines horizontal
+  for (let y = 0; y <= 70; y += 10) {
+    ctx.strokeStyle = y === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.035)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(pad.left, yS(y));
+    ctx.lineTo(pad.left + cW, yS(y));
+    ctx.stroke();
+  }
+
+  // Grid lines vertical
+  for (let x = 0; x <= 50; x += 5) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(xS(x), pad.top);
+    ctx.lineTo(xS(x), pad.top + cH);
+    ctx.stroke();
+  }
+
+  // 40-acertos threshold dashed
+  ctx.strokeStyle = 'rgba(245,200,0,0.2)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 6]);
+  ctx.beginPath();
+  ctx.moveTo(xS(40), pad.top);
+  ctx.lineTo(xS(40), pad.top + cH);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = 'rgba(245,200,0,0.45)';
+  ctx.font = '500 10px DM Sans';
+  ctx.textAlign = 'center';
+  ctx.fillText('40 acertos', xS(40), pad.top + 14);
+
+  // Y axis labels
+  ctx.fillStyle = '#334a70';
+  ctx.font = '11px DM Sans';
+  ctx.textAlign = 'right';
+  for (let y = 0; y <= 70; y += 10) {
+    ctx.fillText(y + '%', pad.left - 10, yS(y) + 4);
+  }
+
+  // X axis labels
+  ctx.textAlign = 'center';
+  for (let x = 0; x <= 50; x += 5) {
+    ctx.fillStyle = x === 40 ? 'rgba(245,200,0,0.6)' : '#334a70';
+    ctx.font = x === 40 ? 'bold 11px DM Sans' : '11px DM Sans';
+    ctx.fillText(x, xS(x), pad.top + cH + 20);
+  }
+
+  // Axis labels
+  ctx.fillStyle = '#2a3d5c';
+  ctx.font = '11px DM Sans';
+  ctx.textAlign = 'center';
+  ctx.fillText('Acertos', pad.left + cW / 2, H - 8);
+
+  ctx.save();
+  ctx.translate(14, pad.top + cH / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText('Desconto (%)', 0, 0);
+  ctx.restore();
+
+  // Gradient fill under curve
+  const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + cH);
+  grad.addColorStop(0, 'rgba(245,200,0,0.1)');
+  grad.addColorStop(0.5, 'rgba(58,123,255,0.05)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+
+  ctx.beginPath();
+  ctx.moveTo(xS(0), yS(discount(0)));
+  for (let x = 0; x <= 50; x += 0.1) {
+    ctx.lineTo(xS(x), yS(discount(x)));
+  }
+  ctx.lineTo(xS(50), pad.top + cH);
+  ctx.lineTo(xS(0), pad.top + cH);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Curve segment 0–40 (blue)
+  ctx.beginPath();
+  for (let x = 0; x <= 40.01; x += 0.1) {
+    const px = xS(x), py = yS(discount(x));
+    x < 0.05 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+  }
+  ctx.strokeStyle = '#3a7bff';
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  ctx.shadowBlur = 0;
+  ctx.stroke();
+
+  // Curve segment 40–50 (gold)
+  ctx.beginPath();
+  for (let x = 40; x <= 50.01; x += 0.05) {
+    const px = xS(x), py = yS(discount(x));
+    x < 40.01 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+  }
+  ctx.strokeStyle = '#f5c800';
+  ctx.lineWidth = 3;
+  ctx.shadowColor = 'rgba(245,200,0,0.6)';
+  ctx.shadowBlur = 14;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Notable dots
+  const notable = [0, 10, 20, 25, 30, 35, 40, 42, 44, 45, 46, 47, 48, 49, 50];
+  notable.forEach(x => {
+    const y = discount(x);
+    const zone = getZone(x);
+    const px = xS(x), py = yS(y);
+    const big = x >= 40;
+    const r = big ? 5.5 : 3.5;
+
+    ctx.beginPath();
+    ctx.arc(px, py, r, 0, Math.PI * 2);
+    ctx.fillStyle = zone.color;
+    if (big) { ctx.shadowColor = zone.color; ctx.shadowBlur = 12; }
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.beginPath();
+    ctx.arc(px, py, r - 2, 0, Math.PI * 2);
+    ctx.fillStyle = '#060e1e';
+    ctx.fill();
+
+    if ([25, 40, 50].includes(x)) {
+      ctx.fillStyle = zone.color;
+      ctx.font = `600 11px DM Sans`;
+      ctx.textAlign = 'center';
+      const label = y.toFixed(1) + '%';
+      const offset = x === 50 ? -14 : -14;
+      ctx.fillText(label, px, py + offset);
+    }
+  });
+
+  // Hover indicator
+  if (hoverX !== null) {
+    const hx = Math.round(hoverX);
+    const hy = discount(hx);
+    const px = xS(hx), py = yS(hy);
+    const zone = getZone(hx);
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 4]);
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(px, pad.top + cH);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(pad.left, py);
+    ctx.lineTo(px, py);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.beginPath();
+    ctx.arc(px, py, 7.5, 0, Math.PI * 2);
+    ctx.fillStyle = zone.color;
+    ctx.shadowColor = zone.color;
+    ctx.shadowBlur = 20;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.beginPath();
+    ctx.arc(px, py, 3, 0, Math.PI * 2);
+    ctx.fillStyle = '#060e1e';
+    ctx.fill();
+  }
+
+  // Axes
+  ctx.strokeStyle = '#1f3358';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(pad.left, pad.top);
+  ctx.lineTo(pad.left, pad.top + cH);
+  ctx.lineTo(pad.left + cW, pad.top + cH);
+  ctx.stroke();
+}
+
+// ── HOVER ──
+const tooltip = document.getElementById('tooltip');
+const ttInner = document.getElementById('tt-inner');
+
+canvas.addEventListener('mousemove', e => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const { pad, cW } = meta;
+
+  const hits = Math.max(0, Math.min(50, Math.round(((mx - pad.left) / cW) * 50)));
+  const disc = discount(hits);
+  const zone = getZone(hits);
+
+  document.getElementById('tt-hits').innerHTML = `${hits} <span>acertos</span>`;
+  document.getElementById('tt-disc').innerHTML = `${disc.toFixed(1)}% <span>de desconto</span>`;
+  document.getElementById('tt-disc').style.color = zone.color;
+  document.getElementById('tt-bar-fill').style.width = ((disc / 70) * 100) + '%';
+  document.getElementById('tt-bar-fill').style.background = zone.color;
+  ttInner.style.borderLeftColor = zone.color;
+
+  tooltip.classList.add('visible');
+
+  const tx = e.clientX + 20;
+  const ty = e.clientY - 70;
+  tooltip.style.left = Math.min(tx, window.innerWidth - 200) + 'px';
+  tooltip.style.top = Math.max(ty, 10) + 'px';
+
+  draw(hits);
+});
+
+canvas.addEventListener('mouseleave', () => {
+  tooltip.classList.remove('visible');
+  draw(null);
+});
+
+// ── TABLE ──
+const grid = document.getElementById('tableGrid');
+points.forEach(({ x, y }) => {
+  const zone = getZone(x);
+  const cell = document.createElement('div');
+  cell.className = 'table-cell';
+  cell.innerHTML = `
+    <span class="tc-num" style="color:${zone.color}">${x}</span>
+    <div class="tc-bar">
+      <div class="tc-bar-fill" style="width:${(y/70*100).toFixed(1)}%;background:${zone.color}"></div>
+    </div>
+    <span class="tc-disc" style="color:${zone.color}">${y}%</span>
+  `;
+  grid.appendChild(cell);
+});
+
+window.addEventListener('resize', resize);
+resize();
+</script>
+</body>
+</html>
